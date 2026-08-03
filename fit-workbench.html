@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>健身工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6FBFC;
+    --card:#FFFFFF;
+    --card-border:#E8F3F6;
+    --lake:#6FB6C9;
+    --lake-dark:#4E96AA;
+    --lake-soft:#EAF6F9;
+    --lake-soft2:#DDF0F4;
+    --text:#3B4A52;
+    --text-muted:#8AA0A8;
+    --text-faint:#BBCBD0;
+    --coral:#F3A9A0;
+    --coral-soft:#FCEBE9;
+    --peach:#F6C6B8; --peach-d:#D98F78;
+    --teal:#A8DADC;  --teal-d:#5C9EA1;
+    --yellow:#F6E1A8; --yellow-d:#C9A548;
+    --lav:#D8C6F0;   --lav-d:#9E7FC2;
+    --green:#BFE3CB; --green-d:#6FAE80;
+    --gray:#DCE3E5;  --gray-d:#8A9AA0;
+    --radius-lg:24px;
+    --radius-md:16px;
+    --radius-sm:12px;
+    --shadow:0 4px 18px rgba(90,140,150,0.08);
+    --font-display:'Baloo 2',sans-serif;
+    --font-body:'Nunito',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    touch-action:manipulation;
+  }
+  ::selection{background:var(--lake-soft2);color:var(--lake-dark);}
+  button, input, textarea, select{font-family:inherit;}
+
+  .app{display:flex;min-height:100vh;}
+
+  /* ================= SIDEBAR (desktop) ================= */
+  .sidebar{
+    width:224px;flex-shrink:0;background:var(--card);border-right:1px solid var(--card-border);
+    padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px;}
+  .brand .dot{width:34px;height:34px;border-radius:12px;background:var(--lake-soft2);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .brand .name{font-family:var(--font-display);font-weight:700;font-size:19px;color:var(--text);}
+  .brand .sub{font-size:10px;color:var(--text-faint);letter-spacing:.04em;}
+
+  .navlist{display:flex;flex-direction:column;gap:4px;}
+  .navitem{
+    display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);
+    cursor:pointer;color:var(--text-muted);font-weight:700;font-size:14px;transition:background .15s,color .15s;
+    touch-action:manipulation;
+  }
+  .navitem svg{width:20px;height:20px;flex-shrink:0;stroke:currentColor;}
+  .navitem:active{background:var(--lake-soft);}
+  .navitem.active{background:var(--lake-soft);color:var(--lake-dark);}
+
+  .sidebar-foot{margin-top:auto;padding:10px 8px;font-size:11px;color:var(--text-faint);}
+
+  /* ================= MAIN ================= */
+  .main{flex:1;min-width:0;padding:26px 26px 100px;max-width:900px;margin:0 auto;width:100%;}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .page-title{font-family:var(--font-display);font-weight:700;font-size:26px;color:var(--text);}
+  .page-date{font-size:12px;color:var(--text-muted);margin-top:4px;}
+
+  .page{display:none;flex-direction:column;gap:16px;}
+  .page.active{display:flex;}
+
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .card-head h2{font-family:var(--font-display);font-size:17px;margin:0;color:var(--text);}
+  .hint-pill{font-size:11px;color:var(--text-faint);background:var(--bg);padding:4px 10px;border-radius:20px;}
+
+  label.field-label{font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:6px;}
+  input[type=text],input[type=number],textarea,select{
+    background:var(--bg);border:1.5px solid var(--card-border);color:var(--text);
+    font-size:14.5px;padding:10px 12px;border-radius:var(--radius-sm);width:100%;
+  }
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--lake);}
+  textarea{resize:vertical;min-height:64px;line-height:1.5;}
+
+  .row{display:flex;gap:10px;}
+  .row>*{flex:1;}
+
+  button{border-radius:var(--radius-sm);cursor:pointer;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
+  .btn-primary{background:var(--lake);border:none;color:#fff;padding:12px 18px;font-size:14px;min-height:46px;}
+  .btn-primary:active{background:var(--lake-dark);}
+  .btn-ghost{background:var(--bg);border:1.5px solid var(--card-border);color:var(--text-muted);padding:10px 14px;font-size:13px;min-height:40px;}
+  .btn-ghost:active{background:var(--lake-soft);color:var(--lake-dark);}
+
+  /* chips */
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{
+    font-size:13px;font-weight:700;padding:9px 13px;border-radius:20px;border:1.5px solid var(--card-border);
+    color:var(--text-muted);cursor:pointer;min-height:38px;display:flex;align-items:center;background:var(--bg);
+  }
+  .chip.active{color:#fff;border-color:transparent;}
+  .chip[data-part="胸"].active{background:var(--peach-d);}
+  .chip[data-part="背"].active{background:var(--teal-d);}
+  .chip[data-part="肩"].active{background:var(--yellow-d);}
+  .chip[data-part="二三头"].active{background:var(--lav-d);}
+  .chip[data-part="腿"].active{background:var(--green-d);}
+  .chip[data-part="其他"].active{background:var(--gray-d);}
+
+  .sug-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .sug-chip{font-size:11.5px;padding:5px 10px;border-radius:14px;border:1px dashed var(--card-border);color:var(--text-faint);cursor:pointer;}
+  .sug-chip:active{border-color:var(--lake);color:var(--lake-dark);}
+
+  .stepper{display:flex;align-items:center;background:var(--bg);border:1.5px solid var(--card-border);border-radius:var(--radius-sm);overflow:hidden;}
+  .stepper button{background:transparent;border:none;color:var(--lake-dark);font-size:18px;font-weight:800;width:42px;height:42px;flex-shrink:0;}
+  .stepper button:active{background:var(--lake-soft);}
+  .stepper input{border:none;text-align:center;background:transparent;width:100%;font-size:15px;padding:8px 2px;}
+
+  /* stat chips */
+  .stat-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat-chip{flex:1;min-width:100px;background:var(--lake-soft);border-radius:var(--radius-md);padding:12px 14px;}
+  .stat-chip .sv{font-family:var(--font-mono);font-weight:700;font-size:18px;color:var(--lake-dark);}
+  .stat-chip .sl{font-size:10.5px;color:var(--text-muted);margin-top:2px;}
+
+  /* date group / collapsible */
+  .date-group{border:1px solid var(--card-border);border-radius:var(--radius-md);overflow:hidden;}
+  .date-group + .date-group{margin-top:8px;}
+  .date-group-head{
+    display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;
+    background:var(--bg);
+  }
+  .date-group-head .dg-left{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;}
+  .date-group-head .dg-meta{font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono);}
+  .chevron{width:16px;height:16px;stroke:var(--text-faint);transition:transform .2s;}
+  .date-group.open .chevron{transform:rotate(90deg);}
+  .date-group-body{display:none;padding:10px 12px 12px;background:#fff;}
+  .date-group.open .date-group-body{display:flex;flex-direction:column;gap:8px;}
+
+  .entry-row{
+    display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;
+    background:var(--bg);border-radius:var(--radius-sm);padding:9px 11px;font-size:13px;
+  }
+  .entry-dot{width:24px;height:24px;border-radius:50%;flex-shrink:0;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .entry-dot.p-胸{background:var(--peach-d);} .entry-dot.p-背{background:var(--teal-d);}
+  .entry-dot.p-肩{background:var(--yellow-d);} .entry-dot.p-二三头{background:var(--lav-d);}
+  .entry-dot.p-腿{background:var(--green-d);} .entry-dot.p-其他{background:var(--gray-d);}
+  .entry-main{min-width:0;}
+  .entry-main .en{font-weight:700;}
+  .entry-main .ews{font-family:var(--font-mono);font-size:11.5px;color:var(--lake-dark);}
+  .entry-qty{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);white-space:nowrap;}
+  .entry-del{color:var(--text-faint);font-size:15px;cursor:pointer;padding:4px 6px;}
+  .entry-del:active{color:var(--coral);}
+
+  .empty-hint{color:var(--text-faint);font-size:12.5px;font-style:italic;padding:10px 4px;}
+
+  /* plan library grid */
+  .plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+  .plan-card{border:1.5px solid var(--card-border);border-radius:var(--radius-md);padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:8px;}
+  .plan-card .pc-day{font-family:var(--font-display);font-weight:700;font-size:15px;}
+  .plan-card select{font-size:13px;padding:8px 10px;}
+  .plan-card textarea{min-height:56px;font-size:12.5px;}
+
+  /* body data */
+  .chart-wrap{background:var(--bg);border-radius:var(--radius-md);padding:14px;}
+  .bd-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:center;background:var(--bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;}
+  .bd-row .bd-date{font-family:var(--font-mono);color:var(--text-muted);}
+  .bd-row .bd-weight{font-weight:800;color:var(--lake-dark);}
+  .bd-row .bd-fat{color:var(--text-muted);font-family:var(--font-mono);}
+  .bd-list{display:flex;flex-direction:column;gap:6px;}
+
+  /* reflection */
+  .refl-preview{color:var(--text-muted);font-size:13px;white-space:pre-wrap;}
+
+  /* ================= MOBILE BOTTOM NAV ================= */
+  .bottomnav{display:none;}
+  @media (max-width:820px){
+    .sidebar{display:none;}
+    .main{padding:18px 14px 90px;}
+    .bottomnav{
+      display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--card-border);
+      justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:20;
+    }
+    .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text-faint);font-size:10px;font-weight:700;padding:4px 8px;min-width:56px;}
+    .bn-item svg{width:21px;height:21px;stroke:currentColor;}
+    .bn-item.active{color:var(--lake-dark);}
+  }
+  @media (min-width:821px){
+    .plan-grid{grid-template-columns:repeat(4,1fr);}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR (desktop) ============ -->
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="dot">🏋️</div>
+      <div><div class="name">健身工作台</div><div class="sub">FIT WORKBENCH</div></div>
+    </div>
+    <div class="navlist" id="navlist">
+      <div class="navitem" data-page="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h2M18 12h2M6 9v6M18 9v6M8 12h8"/><rect x="4" y="9" width="2" height="6" rx="1"/><rect x="18" y="9" width="2" height="6" rx="1"/></svg>
+        <span>训练打卡</span>
+      </div>
+      <div class="navitem" data-page="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 3v3M16 3v3M3.5 9.5h17"/><path d="M8 14h3M8 17h6"/></svg>
+        <span>训练计划库</span>
+      </div>
+      <div class="navitem" data-page="body">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 6-8"/><path d="M15 6h4v4"/></svg>
+        <span>身体数据</span>
+      </div>
+      <div class="navitem" data-page="reflect">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v13.5l-3.5-2-3.5 2-3.5-2-3.5 2Z"/><path d="M8.5 8h7M8.5 11.5h7"/></svg>
+        <span>每日复盘</span>
+      </div>
+    </div>
+    <div class="sidebar-foot">数据仅保存在本机浏览器</div>
+  </nav>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- ---- PAGE: 训练打卡 ---- -->
+    <section class="page" data-page="log">
+      <div class="page-head">
+        <div><div class="page-title">训练打卡</div><div class="page-date" id="dateLine">—</div></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-row">
+          <div class="stat-chip"><div class="sv" id="statStreak">0 🔥</div><div class="sl">连续训练天</div></div>
+          <div class="stat-chip"><div class="sv" id="statTonnage">0 kg</div><div class="sl">本周总重量</div></div>
+          <div class="stat-chip"><div class="sv" id="statCount">0</div><div class="sl">本周动作数</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>记录一组</h2></div>
+        <div class="row">
+          <div>
+            <label class="field-label">日期</label>
+            <input type="text" id="gymDate" placeholder="8.2">
+          </div>
+          <div style="flex:0 0 auto;display:flex;align-items:flex-end;gap:6px;">
+            <button type="button" class="btn-ghost" id="btnToday">今天</button>
+            <button type="button" class="btn-ghost" id="btnYesterday">昨天</button>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="field-label">部位</label>
+          <div class="chip-row" id="partPicker">
+            <div class="chip" data-part="胸">🎯 胸</div>
+            <div class="chip" data-part="背">🦅 背</div>
+            <div class="chip" data-part="肩">🏔️ 肩</div>
+            <div class="chip" data-part="二三头">💪 二三头</div>
+            <div class="chip" data-part="腿">🦵 腿</div>
+            <div class="chip" data-part="其他">✨ 其他</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="field-label">动作名称</label>
+          <input type="text" id="gymExercise" placeholder="如：杠铃卧推">
+          <div class="sug-row" id="exerciseSuggest"></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label class="field-label">重量 (kg)</label>
+            <div class="stepper"><button type="button" data-target="gymWeight" data-step="-2.5">−</button><input type="number" id="gymWeight" value="20" step="2.5" inputmode="decimal"><button type="button" data-target="gymWeight" data-step="2.5">＋</button></div>
+          </div>
+          <div>
+            <label class="field-label">组数</label>
+            <div class="stepper"><button type="button" data-target="gymSets" data-step="-1">−</button><input type="number" id="gymSets" value="3" step="1" inputmode="numeric"><button type="button" data-target="gymSets" data-step="1">＋</button></div>
+          </div>
+          <div>
+            <label class="field-label">数量(次/组)</label>
+            <div class="stepper"><button type="button" data-target="gymReps" data-step="-1">−</button><input type="number" id="gymReps" value="10" step="1" inputmode="numeric"><button type="button" data-target="gymReps" data-step="1">＋</button></div>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;margin-top:14px;" id="addExerciseBtn">＋ 记录这组</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>历史记录</h2><span class="hint-pill">点击日期可折叠</span></div>
+        <div id="gymList"><div class="empty-hint">加载中…</div></div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: 训练计划库 ---- -->
+    <section class="page" data-page="plan">
+      <div class="page-head"><div><div class="page-title">训练计划库</div><div class="page-date">提前排好每周练什么</div></div></div>
+      <div class="card">
+        <div class="plan-grid" id="planGrid"></div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: 身体数据 ---- -->
+    <section class="page" data-page="body">
+      <div class="page-head"><div><div class="page-title">身体数据</div><div class="page-date">体重 / 体脂趋势</div></div></div>
+
+      <div class="card">
+        <div class="card-head"><h2>趋势</h2></div>
+        <div class="chart-wrap"><svg id="bdChart" viewBox="0 0 300 90" width="100%" height="90" preserveAspectRatio="none"></svg></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>新增记录</h2></div>
+        <div class="row">
+          <div><label class="field-label">日期</label><input type="text" id="bdDate" placeholder="8.2"></div>
+          <div><label class="field-label">体重 (kg)</label><input type="number" id="bdWeight" step="0.1" inputmode="decimal" placeholder="70.0"></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div><label class="field-label">体脂 % (选填)</label><input type="number" id="bdFat" step="0.1" inputmode="decimal" placeholder=""></div>
+          <div><label class="field-label">备注 (选填)</label><input type="text" id="bdNote" placeholder=""></div>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;margin-top:14px;" id="addBodyBtn">＋ 保存记录</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>历史记录</h2></div>
+        <div class="bd-list" id="bdList"><div class="empty-hint">加载中…</div></div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: 每日复盘 ---- -->
+    <section class="page" data-page="reflect">
+      <div class="page-head"><div><div class="page-title">每日复盘</div><div class="page-date">随手写两句就好</div></div></div>
+
+      <div class="card">
+        <label class="field-label">日期</label>
+        <input type="text" id="reflDate" placeholder="8.2">
+        <label class="field-label" style="margin-top:10px;">今日总结</label>
+        <textarea id="reflText" placeholder="今天状态怎么样？训练感受、下次要调整的地方…"></textarea>
+        <button type="button" class="btn-primary" style="width:100%;margin-top:14px;" id="addReflBtn">＋ 保存今日复盘</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>历史复盘</h2><span class="hint-pill">点击日期可折叠</span></div>
+        <div id="reflList"><div class="empty-hint">加载中…</div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<nav class="bottomnav" id="bottomnav">
+  <div class="bn-item" data-page="log"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h2M18 12h2M6 9v6M18 9v6M8 12h8"/><rect x="4" y="9" width="2" height="6" rx="1"/><rect x="18" y="9" width="2" height="6" rx="1"/></svg><span>打卡</span></div>
+  <div class="bn-item" data-page="plan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 3v3M16 3v3M3.5 9.5h17"/><path d="M8 14h3M8 17h6"/></svg><span>计划</span></div>
+  <div class="bn-item" data-page="body"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 6-8"/><path d="M15 6h4v4"/></svg><span>身体</span></div>
+  <div class="bn-item" data-page="reflect"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v13.5l-3.5-2-3.5 2-3.5-2-3.5 2Z"/><path d="M8.5 8h7M8.5 11.5h7"/></svg><span>复盘</span></div>
+</nav>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const LS = 'fitwb_';
+  const EXERCISES_BY_PART = {
+    '胸':['杠铃卧推','哑铃卧推','上斜哑铃卧推','蝴蝶机夹胸','器械下斜推胸'],
+    '背':['引体向上','高位下拉','杠铃划船','坐姿划船','W杆直臂下压'],
+    '肩':['哑铃推肩','杠铃提拉','侧平举','俯身后侧飞鸟','绳索面拉'],
+    '二三头':['绳索三头下拉','窄距卧推','杠铃弯举','锤式弯举','绳索弯举'],
+    '腿':['杠铃深蹲','哈克深蹲','保加利亚蹲','直腿硬拉','腿举'],
+    '其他':['核心训练','有氧','拉伸']
+  };
+  const PART_LIST = ['胸','背','肩','二三头','腿','其他'];
+  const WEEKDAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+
+  function safeGet(key, fallback){
+    try{ const raw = localStorage.getItem(LS+key); return raw ? JSON.parse(raw) : fallback; }
+    catch(e){ console.error(e); return fallback; }
+  }
+  function safeSet(key, value){
+    try{ localStorage.setItem(LS+key, JSON.stringify(value)); return true; }
+    catch(e){ console.error(e); return false; }
+  }
+  function mdToday(offset){
+    const d=new Date(); d.setDate(d.getDate()+(offset||0));
+    return (d.getMonth()+1)+'.'+d.getDate();
+  }
+  function todayLabel(){
+    const d=new Date(); const days=['周日','周一','周二','周三','周四','周五','周六'];
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${days[d.getDay()]}`;
+  }
+  function weekBounds(){
+    const now=new Date(); const day=(now.getDay()+6)%7;
+    const monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-day);
+    const sunday=new Date(monday); sunday.setDate(monday.getDate()+7);
+    return {monday:monday.getTime(), sunday:sunday.getTime()};
+  }
+  function isThisWeek(ts){ const {monday,sunday}=weekBounds(); return ts>=monday && ts<sunday; }
+  function partClass(part){ return PART_LIST.slice(0,5).includes(part) ? 'p-'+part : 'p-其他'; }
+  function partEmoji(part){ return {'胸':'🎯','背':'🦅','肩':'🏔️','二三头':'💪','腿':'🦵'}[part] || '✨'; }
+
+  /* ============ NAV / PAGE SWITCH ============ */
+  function showPage(name){
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.dataset.page===name));
+    document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active', n.dataset.page===name));
+    document.querySelectorAll('.bn-item').forEach(n=>n.classList.toggle('active', n.dataset.page===name));
+    safeSet('lastPage', name);
+  }
+  document.getElementById('navlist').addEventListener('click', e=>{
+    const item = e.target.closest('.navitem'); if(item) showPage(item.dataset.page);
+  });
+  document.getElementById('bottomnav').addEventListener('click', e=>{
+    const item = e.target.closest('.bn-item'); if(item) showPage(item.dataset.page);
+  });
+
+  /* ============ generic collapsible date-group renderer ============ */
+  function renderDateGroups(container, groups, rowRenderer, metaRenderer){
+    container.innerHTML = '';
+    if(!groups.length){ container.innerHTML = '<div class="empty-hint">还没有记录</div>'; return; }
+    groups.forEach((g, idx)=>{
+      const wrap = document.createElement('div');
+      wrap.className = 'date-group' + (idx===0 ? ' open' : '');
+      const head = document.createElement('div');
+      head.className = 'date-group-head';
+      head.innerHTML = `<div class="dg-left"><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>${g.date}</span></div><div class="dg-meta"></div>`;
+      head.querySelector('.dg-meta').textContent = metaRenderer ? metaRenderer(g) : '';
+      head.addEventListener('click', ()=> wrap.classList.toggle('open'));
+      const body = document.createElement('div');
+      body.className = 'date-group-body';
+      g.items.forEach(item=> body.appendChild(rowRenderer(item)));
+      wrap.appendChild(head); wrap.appendChild(body);
+      container.appendChild(wrap);
+    });
+  }
+  function groupByDate(entries){
+    const sorted = entries.slice().sort((a,b)=>b.ts-a.ts);
+    const groups = [];
+    sorted.forEach(e=>{
+      let g = groups.find(g=>g.date===e.date);
+      if(!g){ g={date:e.date, items:[]}; groups.push(g); }
+      g.items.push(e);
+    });
+    return groups;
+  }
+
+  /* ============ stepper delegation (shared) ============ */
+  document.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.stepper button');
+    if(!btn) return;
+    const input = $(btn.getAttribute('data-target'));
+    const step = parseFloat(btn.getAttribute('data-step'));
+    let val = parseFloat(input.value)||0;
+    val = Math.max(0, val+step);
+    input.value = (val % 1 === 0) ? val : val.toFixed(1);
+  });
+
+  /* ================= 训练打卡 ================= */
+  let gymEntries = safeGet('gymEntries', []);
+  let selectedPart = '胸';
+
+  function setSelectedPart(part){
+    selectedPart = part;
+    document.querySelectorAll('#partPicker .chip').forEach(c=>c.classList.toggle('active', c.dataset.part===part));
+    const box = $('exerciseSuggest'); box.innerHTML='';
+    (EXERCISES_BY_PART[part]||[]).forEach(name=>{
+      const s = document.createElement('span'); s.className='sug-chip'; s.textContent=name; box.appendChild(s);
+    });
+  }
+  $('partPicker').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(c) setSelectedPart(c.dataset.part); });
+  $('exerciseSuggest').addEventListener('click', e=>{ const c=e.target.closest('.sug-chip'); if(c) $('gymExercise').value=c.textContent; });
+  $('btnToday').addEventListener('click', ()=>{ $('gymDate').value = mdToday(0); });
+  $('btnYesterday').addEventListener('click', ()=>{ $('gymDate').value = mdToday(-1); });
+
+  function renderGym(){
+    const groups = groupByDate(gymEntries);
+    renderDateGroups($('gymList'), groups, (e)=>{
+      const row = document.createElement('div'); row.className='entry-row';
+      row.innerHTML = `<span class="entry-dot ${partClass(e.part)}">${partEmoji(e.part)}</span>
+        <span class="entry-main"><span class="en"></span><br><span class="ews"></span></span>
+        <span class="entry-qty"></span><span class="entry-del">✕</span>`;
+      row.querySelector('.en').textContent = e.exercise;
+      row.querySelector('.ews').textContent = `${e.weight}kg×${e.sets}组`;
+      row.querySelector('.entry-qty').textContent = `×${e.reps}`;
+      row.querySelector('.entry-del').addEventListener('click', ()=>{
+        gymEntries = gymEntries.filter(x=>x.id!==e.id);
+        safeSet('gymEntries', gymEntries); renderGym(); refreshGymStats();
+      });
+      return row;
+    }, (g)=>{
+      const tonnage = g.items.reduce((s,e)=>s+(e.weight*e.sets*e.reps),0);
+      return tonnage.toLocaleString()+'kg';
+    });
+  }
+  function refreshGymStats(){
+    const weekEntries = gymEntries.filter(e=>isThisWeek(e.ts));
+    $('statTonnage').textContent = weekEntries.reduce((s,e)=>s+(e.weight*e.sets*e.reps),0).toLocaleString()+' kg';
+    $('statCount').textContent = weekEntries.length;
+    const allDates = new Set(gymEntries.map(e=>e.date));
+    let streak=0; for(let i=0;i<60;i++){ if(allDates.has(mdToday(-i))) streak++; else break; }
+    $('statStreak').textContent = streak+' 🔥';
+  }
+  $('addExerciseBtn').addEventListener('click', ()=>{
+    const date = $('gymDate').value.trim() || mdToday(0);
+    const exercise = $('gymExercise').value.trim();
+    if(!exercise){ $('gymExercise').focus(); return; }
+    const weight = parseFloat($('gymWeight').value)||0;
+    const sets = parseInt($('gymSets').value)||0;
+    const reps = parseInt($('gymReps').value)||0;
+    gymEntries.push({id:Date.now(), date, part:selectedPart, exercise, weight, sets, reps, ts:Date.now()});
+    $('gymExercise').value='';
+    safeSet('gymEntries', gymEntries); renderGym(); refreshGymStats();
+  });
+  $('gymExercise').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('addExerciseBtn').click(); } });
+
+  /* ================= 训练计划库 ================= */
+  let planData = safeGet('plan', {});
+  function renderPlan(){
+    const grid = $('planGrid'); grid.innerHTML='';
+    WEEKDAYS.forEach(day=>{
+      const d = planData[day] || {part:'休息', notes:''};
+      const card = document.createElement('div'); card.className='plan-card';
+      card.innerHTML = `<div class="pc-day">${day}</div>
+        <select></select>
+        <textarea placeholder="安排的动作/备注…"></textarea>`;
+      const sel = card.querySelector('select');
+      ['休息',...PART_LIST].forEach(p=>{
+        const opt=document.createElement('option'); opt.value=p; opt.textContent=p; if(p===d.part) opt.selected=true;
+        sel.appendChild(opt);
+      });
+      const ta = card.querySelector('textarea'); ta.value = d.notes;
+      sel.addEventListener('change', ()=>{ planData[day]={...planData[day], part:sel.value, notes:ta.value}; safeSet('plan', planData); });
+      ta.addEventListener('input', ()=>{ planData[day]={...planData[day], part:sel.value, notes:ta.value}; safeSet('plan', planData); });
+      grid.appendChild(card);
+    });
+  }
+
+  /* ================= 身体数据 ================= */
+  let bodyEntries = safeGet('bodyEntries', []);
+  function renderBodyChart(){
+    const svg = $('bdChart');
+    const sorted = bodyEntries.slice().sort((a,b)=>a.ts-b.ts).slice(-14);
+    if(sorted.length<2){ svg.innerHTML = ''; return; }
+    const weights = sorted.map(e=>e.weight);
+    const min = Math.min(...weights), max = Math.max(...weights);
+    const range = (max-min) || 1;
+    const w=300, h=90, pad=10;
+    const pts = sorted.map((e,i)=>{
+      const x = pad + (i/(sorted.length-1))*(w-pad*2);
+      const y = h-pad - ((e.weight-min)/range)*(h-pad*2);
+      return [x,y];
+    });
+    const path = pts.map((p,i)=> (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const dots = pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#6FB6C9"/>`).join('');
+    svg.innerHTML = `<path d="${path}" fill="none" stroke="#6FB6C9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+  }
+  function renderBodyList(){
+    const list = $('bdList');
+    const sorted = bodyEntries.slice().sort((a,b)=>b.ts-a.ts);
+    if(!sorted.length){ list.innerHTML='<div class="empty-hint">还没有记录</div>'; return; }
+    list.innerHTML='';
+    sorted.forEach(e=>{
+      const row = document.createElement('div'); row.className='bd-row';
+      row.innerHTML = `<span class="bd-date"></span><span class="bd-weight"></span><span class="bd-fat"></span><span class="entry-del">✕</span>`;
+      row.querySelector('.bd-date').textContent = e.date + (e.note ? ' · '+e.note : '');
+      row.querySelector('.bd-weight').textContent = e.weight+' kg';
+      row.querySelector('.bd-fat').textContent = e.fat ? e.fat+'%' : '—';
+      row.querySelector('.entry-del').addEventListener('click', ()=>{
+        bodyEntries = bodyEntries.filter(x=>x.id!==e.id);
+        safeSet('bodyEntries', bodyEntries); renderBodyList(); renderBodyChart();
+      });
+      list.appendChild(row);
+    });
+  }
+  $('addBodyBtn').addEventListener('click', ()=>{
+    const date = $('bdDate').value.trim() || mdToday(0);
+    const weight = parseFloat($('bdWeight').value);
+    if(!weight){ $('bdWeight').focus(); return; }
+    const fat = parseFloat($('bdFat').value) || null;
+    const note = $('bdNote').value.trim();
+    bodyEntries.push({id:Date.now(), date, weight, fat, note, ts:Date.now()});
+    $('bdWeight').value=''; $('bdFat').value=''; $('bdNote').value='';
+    safeSet('bodyEntries', bodyEntries); renderBodyList(); renderBodyChart();
+  });
+
+  /* ================= 每日复盘 ================= */
+  let reflEntries = safeGet('reflEntries', []);
+  function renderRefl(){
+    const groups = groupByDate(reflEntries);
+    renderDateGroups($('reflList'), groups, (e)=>{
+      const row = document.createElement('div');
+      row.style.cssText = 'background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;';
+      row.innerHTML = `<span class="refl-preview"></span><span class="entry-del">✕</span>`;
+      row.querySelector('.refl-preview').textContent = e.text;
+      row.querySelector('.entry-del').addEventListener('click', ()=>{
+        reflEntries = reflEntries.filter(x=>x.id!==e.id);
+        safeSet('reflEntries', reflEntries); renderRefl();
+      });
+      return row;
+    });
+  }
+  $('addReflBtn').addEventListener('click', ()=>{
+    const date = $('reflDate').value.trim() || mdToday(0);
+    const text = $('reflText').value.trim();
+    if(!text){ $('reflText').focus(); return; }
+    reflEntries.push({id:Date.now(), date, text, ts:Date.now()});
+    $('reflText').value='';
+    safeSet('reflEntries', reflEntries); renderRefl();
+  });
+
+  /* ================= INIT ================= */
+  $('dateLine').textContent = todayLabel();
+  $('gymDate').value = mdToday(0);
+  $('bdDate').value = mdToday(0);
+  $('reflDate').value = mdToday(0);
+  setSelectedPart('胸');
+  renderGym(); refreshGymStats();
+  renderPlan();
+  renderBodyList(); renderBodyChart();
+  renderRefl();
+  showPage(safeGet('lastPage','log') || 'log');
+})();
+</script>
+</body>
+</html>
